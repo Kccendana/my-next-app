@@ -1,7 +1,7 @@
 import Button from './Button';
 import Image from 'next/image';
 
-type ProductItem = {
+export type ProductItem = {
   id: number;
   category: string;
   name: string;
@@ -10,10 +10,9 @@ type ProductItem = {
   reviews: number;
   price: number;
   imageUrl: string;
-} & (
-  | { onSale: true; originalPrice: number }
-  | { onSale: false; originalPrice?: number }
-);
+  onSale: boolean;         // any boolean
+  originalPrice?: number;  // optional
+};
 
 type ProductCardProps = {
   item: ProductItem;
@@ -23,9 +22,7 @@ type ProductCardProps = {
 export default function ProductCard({ item, showAction = true }: ProductCardProps) {
   const getImageSource = (value: string): string | null => {
     try {
-      if (value.startsWith('/')) {
-        return value; // Local public path
-      }
+      if (value.startsWith('/')) return value; // Local public path
       const u = new URL(value);
       return u.protocol === 'http:' || u.protocol === 'https:' ? value : null;
     } catch {
@@ -69,15 +66,13 @@ export default function ProductCard({ item, showAction = true }: ProductCardProp
         <div className="flex items-center justify-between pt-2">
           <div>
             <span className="text-2xl font-bold text-gray-900">${item.price}</span>
-            {item.onSale && (
+            {item.onSale && item.originalPrice !== undefined && (
               <span className="text-sm text-gray-500 line-through ml-2">
                 ${item.originalPrice}
               </span>
             )}
           </div>
-          {showAction && (
-            <Button>Add to cart</Button>
-          )}
+          {showAction && <Button>Add to cart</Button>}
         </div>
       </div>
     </div>
